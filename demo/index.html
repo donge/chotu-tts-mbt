@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>chotu-tts-mbt · 472 KB 浏览器实时语音</title>
+    <meta name="description" content="INT4 Chotu-TTS in the browser: 527 KiB weights + 29 KB pure-MoonBit WASM SIMD engine, 472 KB compressed. Runs fully locally." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M7 16h3v-5h3v10h3V8h3v16h3v-7h3v3' stroke='%23ffffff' stroke-width='2.3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="badge">INT4 · 472 KB compressed · MoonBit WASM · 100% on-device</div>
+      <h1>chotu-tts-<span>mbt</span></h1>
+      <p class="sub">
+        527 KiB INT4 weights + 29 KB pure-MoonBit WASM SIMD engine.
+        中英双语神经语音，在浏览器里实时合成，文本与声音不离开你的设备。
+      </p>
+      <div class="stats">
+        <div><b>472 KB</b><span>brotli 传输体积</span></div>
+        <div><b>527 KiB</b><span>INT4 g32 权重</span></div>
+        <div><b>29 KB</b><span>MoonBit WASM 引擎</span></div>
+        <div><b>10</b><span>音色 × 896 B</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card studio">
+        <div class="row head">
+          <span>实时合成</span>
+          <span id="status" class="status"><i class="dot"></i><span id="status-text">加载引擎…</span></span>
+        </div>
+
+        <div id="presets" class="presets"></div>
+
+        <textarea id="text" rows="4">我们用四比特量化把模型压到五百千字节以内，再用 MoonBit 重写引擎，声音仍然清晰自然。Hello from the MoonBit engine, running entirely in your browser.</textarea>
+
+        <div class="controls">
+          <label class="voice">
+            <span>音色</span>
+            <select id="voice"></select>
+          </label>
+          <div class="buttons">
+            <button id="btn-synth" class="primary">流式合成</button>
+            <button id="btn-stop" disabled>停止</button>
+            <button id="btn-download" disabled>下载 WAV</button>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div><span>首包延迟 TTFA</span><b id="m-ttfa">—</b></div>
+          <div><span>推理速度</span><b id="m-xrt">—</b></div>
+          <div><span>音频时长</span><b id="m-dur">—</b></div>
+          <div><span>引擎 + 模型</span><b id="m-size">29 KB + 527 KiB</b></div>
+        </div>
+
+        <canvas id="wave" height="120"></canvas>
+
+        <details class="ipa">
+          <summary>IPA 音素序列与 token 数</summary>
+          <div id="ipa-text">合成后显示。</div>
+        </details>
+      </section>
+
+      <section class="notes">
+        <h2>500 KB 是怎么算出来的</h2>
+        <table>
+          <thead><tr><th>项目</th><th>未压缩</th><th>brotli</th></tr></thead>
+          <tbody>
+            <tr><td>INT4 g32 + f16 权重</td><td>539,610 B (527 KiB)</td><td>461,920 B</td></tr>
+            <tr><td>MoonBit WASM SIMD 引擎</td><td>28,868 B</td><td>9,621 B</td></tr>
+            <tr class="total"><td>合计</td><td>568,478 B</td><td><b>471,541 B (460.5 KiB)</b></td></tr>
+          </tbody>
+        </table>
+        <p>
+          500 KB 指的是 <b>传输体积</b>：GitHub Pages 用 brotli 下发，浏览器自动解压。
+          运行时的权重会展开成 f32，约占 3.4 MB 内存。引擎由 MoonBit 编译为原生 WASM，再经 <code>wasm-opt -Oz</code> 优化。
+        </p>
+      </section>
+
+      <section class="notes tribute">
+        <h2>致敬源项目</h2>
+        <p class="lead">
+          chotu-tts-mbt 不是从零开始的。模型架构、上游权重、纯 Rust WASM 运行时、INT4 量化方案和最初的浏览器演示，都来自下面这些开源项目。本项目只是把推理引擎用 MoonBit 再实现了一遍，并把体积进一步压小。
+        </p>
+
+        <div class="thanks">
+          <article>
+            <h3>KingNish24/chotu-tts</h3>
+            <span class="tag">模型架构与上游权重 · Apache-2.0</span>
+            <p>
+              Chotu-TTS v0.3 架构与上游基础权重。本项目使用的中英双语 checkpoint 从 v0.3 权重出发，按上游词汇表与 checkpoint 格式做适配。
+            </p>
+            <a href="https://github.com/KingNish24/chotu-tts" target="_blank" rel="noopener">github.com/KingNish24/chotu-tts</a>
+          </article>
+
+          <article>
+            <h3>tyrchen/chotu-tts-rs</h3>
+            <span class="tag">Rust WASM 运行时与演示 UI · MITNC-1.0</span>
+            <p>
+              原始 <code>chotu-tts-core</code>、wasm32 + SIMD128 推理运行时、TypeScript Web SDK、demo UI 以及导出/训练脚本的来源。
+            </p>
+            <a href="https://github.com/tyrchen/chotu-tts-rs" target="_blank" rel="noopener">github.com/tyrchen/chotu-tts-rs</a>
+          </article>
+
+          <article>
+            <h3>donge/chotu-tts-nano</h3>
+            <span class="tag">INT4 量化与 500 KB 方案 · MITNC-1.0</span>
+            <p>
+              本仓库的直接上游：INT4 g32 权重格式、f16 小参数、500 KB 传输预算分析、Zig 引擎和浏览器 demo 都来自这里。
+            </p>
+            <a href="https://github.com/donge/chotu-tts-nano" target="_blank" rel="noopener">github.com/donge/chotu-tts-nano</a>
+          </article>
+
+          <article>
+            <h3>zh-lx/pinyin-pro</h3>
+            <span class="tag">中文拼音 · MIT</span>
+            <p>
+              浏览器端中文 G2P 使用 vendored 的 <code>demo/vendor/pinyin-pro.mjs</code>，连同许可证提示一起保留在仓库中。
+            </p>
+            <a href="https://github.com/zh-lx/pinyin-pro" target="_blank" rel="noopener">github.com/zh-lx/pinyin-pro</a>
+          </article>
+        </div>
+
+        <p class="lead source-note">
+          双语权重托管于 Hugging Face：
+          <a href="https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt" target="_blank" rel="noopener">mlpupil/chotu-v03-bilingual-ckpt</a>。
+        </p>
+
+        <h2 class="second">Rust / Zig 基线 vs chotu-tts-mbt</h2>
+        <div class="table-wrap">
+          <table class="compare">
+            <thead>
+              <tr><th>对比项</th><th>源项目 / Rust / Zig 基线</th><th>chotu-tts-mbt</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>推理引擎</td>
+                <td><code>chotu-tts-core</code>（Rust → wasm32 + SIMD128，wasm-bindgen）；Zig 版 40,658 B</td>
+                <td>MoonBit 重写，原生 WASM ABI（无 wasm-bindgen），保留 INT4 矩阵格式与 f16 小参数</td>
+              </tr>
+              <tr>
+                <td>WASM 未压缩</td>
+                <td>源项目发布版 63.6 KB；Rust 构建 66,877 B；Zig 构建 40,658 B</td>
+                <td><b>28,868 B（28.2 KiB）</b>，brotli 9,621 B（较 Zig 构建 −29.0%）</td>
+              </tr>
+              <tr>
+                <td>JS 胶水</td>
+                <td>wasm-bindgen 生成 10,228 B；Zig 版 4,009 B</td>
+                <td>手写 <code>glue/chotu_tts_core.js</code> 4,086 B</td>
+              </tr>
+              <tr>
+                <td>权重格式</td>
+                <td>INT8 <code>.ctts</code>：931,304 B（909.5 KiB）</td>
+                <td>INT4 g32 + f16：539,610 B（527.0 KiB）</td>
+              </tr>
+              <tr>
+                <td>权重 brotli</td>
+                <td>842,886 B</td>
+                <td>461,920 B</td>
+              </tr>
+              <tr>
+                <td>合计传输体积（权重 + wasm）</td>
+                <td>Rust 488,337 B（wasm 26,417 B）；Zig 475,992 B（wasm 14,072 B）</td>
+                <td><b>471,541 B（460.5 KiB）</b></td>
+              </tr>
+              <tr>
+                <td>音质参考：log-mel MAE（10 s 中文）</td>
+                <td>INT8 基准 3.49 dB</td>
+                <td>INT4 g32 + f16 11.25 dB（g32 试听可接受）</td>
+              </tr>
+              <tr>
+                <td>许可证</td>
+                <td>Chotu-TTS：Apache-2.0；chotu-tts-rs / chotu-tts-nano：MITNC-1.0</td>
+                <td>MITNC-1.0，保留上游 NOTICE 与版权声明</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          以上数字均来自本仓库 README 的实测；MoonBit 与 Rust/Zig WASM 在 10 秒、228 音素中文样本上逐采样对比为 0 差异。g64/g128 虽然更小，但试听不可接受，因此沿用 g32。未压缩运行时体积约 568 KB，500 KB 指的是 brotli 传输体积。
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <a href="https://github.com/donge/chotu-tts-mbt">github.com/donge/chotu-tts-mbt</a>
+      <span>Chotu-TTS v0.3 · INT4 g32 · MoonBit WASM · MITNC-1.0 · 致敬 chotu-tts / chotu-tts-rs / chotu-tts-nano</span>
+    </footer>
+
+    <script type="module" src="./app.js?v=1"></script>
+  </body>
+</html>

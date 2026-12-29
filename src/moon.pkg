@@ -1,0 +1,26 @@
+import {
+  "moonbitlang/core/simd",
+  "moonbitlang/core/ref",
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  experimental: true,
+  "allow-experimental-packages": ["moonbitlang/core/simd"],
+  "link": {
+    "wasm": {
+      "export-memory-name": "memory",
+      "exports": [
+        "chotu_alloc",
+        "chotu_alloc_f32",
+        "chotu_alloc_i32",
+        "chotu_engine_new",
+        "chotu_engine_reset",
+        "chotu_engine_is_simd_enabled",
+        "chotu_engine_step",
+        "chotu_pcm_ptr",
+      ],
+    },
+  },
+)

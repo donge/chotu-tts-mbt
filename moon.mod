@@ -1,0 +1,7 @@
+name = "donge/chotu-tts-mbt"
+version = "0.1.0"
+readme = "README.md"
+repository = "https://github.com/donge/chotu-tts-mbt"
+license = "MITNC-1.0"
+description = "MoonBit rewrite of the Chotu-TTS v0.3 WASM engine (INT4 weights, 24 kHz streaming TTS)"
+preferred_target = "wasm"

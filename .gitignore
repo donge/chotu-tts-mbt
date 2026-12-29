@@ -1,0 +1,8 @@
+/_build
+/target
+/.mooncakes
+/.moon-lock
+__pycache__
+*.pyc
+.DS_Store
+demo/vendor/*.tmp
