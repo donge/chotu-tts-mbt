@@ -46,6 +46,9 @@ The MoonBit engine was compared step-by-step against the Rust and Zig WASM build
 The browser demo loads the model, reaches `就绪 · 浏览器本地实时合成`, and synthesizes the
 default text in headless Chrome (measured ~38 ms TTFA and ~15× realtime; numbers vary by machine).
 
+Live demo: <https://donge.org/chotu-tts-mbt/> (also reachable via
+<https://donge.github.io/chotu-tts-mbt/>, which redirects to the Pages custom domain).
+
 ## Build
 
 Prerequisites:
